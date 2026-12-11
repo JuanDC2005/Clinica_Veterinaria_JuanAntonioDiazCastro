@@ -80,5 +80,15 @@ public class Main {
         System.out.println("----- H7 buscarFichaCompleta -----");
         System.out.println(hibernateService.buscarFichaCompleta(coco.getId()));
         System.out.println(hibernateService.buscarFichaCompleta(67));
+
+        // ---------- H8 moverVisita ----------
+        System.out.println("----- H8 moverVisita -----");
+        hibernateService.moverVisita(v2.getId(), 1);
+        System.out.println(hibernateService.buscarFichaCompleta(coco.getId()));
+        System.out.println(hibernateService.buscarFichaCompleta(1));
+
+        hibernateService.moverVisita(67, 1);
+        hibernateService.moverVisita(v1.getId(), 67);
+        System.out.println(hibernateService.buscarFichaCompleta(coco.getId()));
     }
 }

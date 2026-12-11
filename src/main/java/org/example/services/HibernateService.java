@@ -1,6 +1,7 @@
 package org.example.services;
 
 import org.example.models.Mascota;
+import org.example.models.Visita;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 
@@ -29,6 +30,19 @@ public class HibernateService {
                             Mascota.class)
                     .setParameter("id", idMascota)
                     .uniqueResult();
+        });
+    }
+
+    // H8: pasa una visita de su mascota a otra mascota, conservando fecha, motivo e importe.
+    public void moverVisita(Integer idVisita, Integer idMascotaDestino) {
+        sf.inTransaction((session) -> {
+            Visita visita = session.find(Visita.class, idVisita);
+            Mascota destino = session.find(Mascota.class, idMascotaDestino);
+
+            if (visita == null || destino == null) { return; }
+
+            visita.getMascota().removeVisita(visita);
+            destino.addVisita(visita);
         });
     }
 }
