@@ -1,7 +1,10 @@
 package org.example;
 
+import org.example.models.Mascota;
 import org.example.models.MascotaRecord;
+import org.example.models.Visita;
 import org.example.services.FicherosService;
+import org.example.services.HibernateService;
 import org.example.services.JdbcService;
 
 import java.math.BigDecimal;
@@ -46,5 +49,31 @@ public class Main {
         for (Integer id : facturacion.keySet()) {
             System.out.println("Mascota " + id + ": " + facturacion.get(id) + " €");
         }
+
+        // ---------- H6 guardarMascotaConVisitas ----------
+        System.out.println("----- H6 guardarMascotaConVisitas -----");
+        HibernateService hibernateService = new HibernateService();
+
+        Mascota coco = new Mascota();
+        coco.setNombre("Coco");
+        coco.setEspecie("Perro");
+        coco.setFechaNacimiento(LocalDate.of(2022, 6, 1));
+        coco.setNombreDueno("Marta Ruiz");
+        coco.setTelefonoDueno("600111222");
+
+        Visita v1 = new Visita();
+        v1.setFecha(LocalDate.of(2026, 11, 3));
+        v1.setMotivo("Revisión");
+        v1.setImporte(new BigDecimal("25.00"));
+        coco.addVisita(v1);
+
+        Visita v2 = new Visita();
+        v2.setFecha(LocalDate.of(2026, 12, 1));
+        v2.setMotivo("Vacunación");
+        v2.setImporte(new BigDecimal("60.00"));
+        coco.addVisita(v2);
+
+        hibernateService.guardarMascotaConVisitas(coco);
+        System.out.println(coco);
     }
 }
