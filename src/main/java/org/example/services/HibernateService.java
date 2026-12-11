@@ -20,4 +20,15 @@ public class HibernateService {
         });
         return mascota;
     }
+
+    // H7: devuelve la mascota con todas sus visitas, o null si no existe.
+    public Mascota buscarFichaCompleta(Integer idMascota) {
+        return sf.fromTransaction((session) -> {
+            return session.createQuery(
+                            "FROM Mascota m LEFT JOIN FETCH m.visitas WHERE m.id = :id",
+                            Mascota.class)
+                    .setParameter("id", idMascota)
+                    .uniqueResult();
+        });
+    }
 }

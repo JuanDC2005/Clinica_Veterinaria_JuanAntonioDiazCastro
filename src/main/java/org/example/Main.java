@@ -75,5 +75,10 @@ public class Main {
 
         hibernateService.guardarMascotaConVisitas(coco);
         System.out.println(coco);
+
+        // ---------- H7 buscarFichaCompleta ----------
+        System.out.println("----- H7 buscarFichaCompleta -----");
+        System.out.println(hibernateService.buscarFichaCompleta(coco.getId()));
+        System.out.println(hibernateService.buscarFichaCompleta(67));
     }
 }
