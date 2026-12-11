@@ -90,5 +90,12 @@ public class Main {
         hibernateService.moverVisita(67, 1);
         hibernateService.moverVisita(v1.getId(), 67);
         System.out.println(hibernateService.buscarFichaCompleta(coco.getId()));
+
+        // ---------- H9 visitasCaras ----------
+        System.out.println("----- H9 visitasCaras (importe > 40) -----");
+        for (Visita v : hibernateService.visitasCaras(new BigDecimal("40"))) {
+            System.out.println(v.getFecha() + " | " + v.getMotivo() + " | " + v.getImporte()
+                    + " | " + v.getMascota().getNombre() + " | " + v.getMascota().getNombreDueno());
+        }
     }
 }

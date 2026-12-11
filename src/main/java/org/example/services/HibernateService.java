@@ -5,6 +5,9 @@ import org.example.models.Visita;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 public class HibernateService {
 
     private final SessionFactory sf;
@@ -43,6 +46,17 @@ public class HibernateService {
 
             visita.getMascota().removeVisita(visita);
             destino.addVisita(visita);
+        });
+    }
+
+    // H9: visitas con importe mayor que el mínimo, ordenadas de mayor a menor importe
+    public List<Visita> visitasCaras(BigDecimal importeMinimo) {
+        return sf.fromTransaction((session) -> {
+            return session.createQuery(
+                            "FROM Visita v WHERE v.importe > :importe ORDER BY v.importe DESC",
+                            Visita.class)
+                    .setParameter("importe", importeMinimo)
+                    .getResultList();
         });
     }
 }
