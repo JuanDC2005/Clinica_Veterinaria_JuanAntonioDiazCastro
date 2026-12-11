@@ -11,7 +11,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class JdbcService {
 
@@ -110,6 +112,24 @@ public class JdbcService {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    // H5: importe total facturado por cada mascota (id de la mascota -> total)
+    public Map<Integer, BigDecimal> facturacionPorMascota() {
+        String sql = "SELECT mascota_id, SUM(importe) AS total FROM visita GROUP BY mascota_id";
+        Map<Integer, BigDecimal> facturacion = new HashMap<>();
+
+        try (Connection conn = getConnection();
+             PreparedStatement pst = conn.prepareStatement(sql);
+             ResultSet rs = pst.executeQuery()) {
+            while (rs.next()) {
+                facturacion.put(rs.getInt("mascota_id"), rs.getBigDecimal("total"));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return facturacion;
     }
 
     private boolean existeMascota(Connection conn, String nombre, String nombreDueno) throws SQLException {
