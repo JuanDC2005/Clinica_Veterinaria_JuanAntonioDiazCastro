@@ -4,6 +4,7 @@ import org.example.models.MascotaRecord;
 import org.example.services.FicherosService;
 import org.example.services.JdbcService;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -30,5 +31,12 @@ public class Main {
         System.out.println("----- H3 importarMascotas -----");
         JdbcService jdbcService = new JdbcService();
         System.out.println("Importación hecha, mascotas insertadas: " + jdbcService.importarMascotas(mascotas));
+
+        // ---------- H4 registrarVisita ----------
+        System.out.println("----- H4 registrarVisita -----");
+        boolean registrada = jdbcService.registrarVisita(1, LocalDate.of(2026, 10, 30), "Vacunación", new BigDecimal("30.00"));
+        System.out.println("Visita para la mascota 1: " + registrada);
+        boolean noRegistrada = jdbcService.registrarVisita(67, LocalDate.of(2026, 10, 30), "Revisión general", new BigDecimal("45.00"));
+        System.out.println("Visita para la mascota 67 (no existe): " + noRegistrada);
     }
 }

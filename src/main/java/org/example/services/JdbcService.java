@@ -3,12 +3,14 @@ package org.example.services;
 import org.example.models.MascotaRecord;
 import org.example.models.VisitaRecord;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.List;
 
 public class JdbcService {
@@ -67,6 +69,47 @@ public class JdbcService {
         }
 
         return insertadas;
+    }
+
+    // H4: inserta la visita y actualiza ultima_visita de la mascota en una transacción.
+    public boolean registrarVisita(int idMascota, LocalDate fecha, String motivo, BigDecimal importe) {
+        String sqlVisita = "INSERT INTO visita (fecha, motivo, importe, mascota_id) VALUES (?,?,?,?)";
+        String sqlMascota = "UPDATE mascota SET ultima_visita = ? WHERE id = ?";
+
+        try (Connection conn = getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                try (PreparedStatement pst = conn.prepareStatement(sqlVisita)) {
+                    pst.setObject(1, fecha);
+                    pst.setString(2, motivo);
+                    pst.setBigDecimal(3, importe);
+                    pst.setInt(4, idMascota);
+                    pst.executeUpdate();
+                }
+
+                int filas;
+                try (PreparedStatement pst = conn.prepareStatement(sqlMascota)) {
+                    pst.setObject(1, fecha);
+                    pst.setInt(2, idMascota);
+                    filas = pst.executeUpdate();
+                }
+
+                if (filas == 0) {
+                    conn.rollback();
+                    return false;
+                }
+
+                conn.commit();
+                return true;
+            } catch (SQLException e) {
+                conn.rollback();
+                return false;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private boolean existeMascota(Connection conn, String nombre, String nombreDueno) throws SQLException {
